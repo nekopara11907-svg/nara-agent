@@ -1,9 +1,14 @@
 "use strict";
 /* Shell tool: jalankan perintah di sandbox workspace. Approval ask/auto/off diatur di config.approval.shell. */
 const { spawn } = require("child_process");
+const fs = require("fs");
 const path = require("path");
 const { WORKSPACE_DIR } = require("../config");
 const { ensureWorkspace } = require("./files");
+
+/* Android/Termux tidak menyediakan /bin/sh — pakai shell yang benar-benar ada. */
+const SHELL_CANDIDATES = [process.env.SH, process.env.SHELL, "/bin/sh", "/system/bin/sh", "/data/data/com.termux/files/usr/bin/sh"];
+const SH = SHELL_CANDIDATES.find((c) => c && fs.existsSync(c)) || "/bin/sh";
 
 const DENY_PATTERNS = [
   /\brm\s+(-[a-z]*[rf][a-z]*\s+)*\/(\s|$)/i, // rm -rf /
@@ -42,7 +47,7 @@ function exec(command, cwd, timeoutSec) {
   if (!cwdAbs.startsWith(root)) cwdAbs = root;
   const ms = Math.min(Math.max(timeoutSec || 60, 1), 600) * 1000;
   return new Promise((resolve) => {
-    const child = spawn("/bin/sh", ["-c", command], { cwd: cwdAbs, env: { ...process.env, NARA_SHELL: "1" } });
+    const child = spawn(SH, ["-c", command], { cwd: cwdAbs, env: { ...process.env, NARA_SHELL: "1" } });
     let out = "";
     let err = "";
     let killed = false;
