@@ -1,0 +1,10 @@
+node_modules/
+data/
+workspace/
+android/
+ios/
+www/
+public/icons/*.png
+*.log
+.DS_Store
+.env

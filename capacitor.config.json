@@ -1,0 +1,11 @@
+{
+  "appId": "dev.nara.agent",
+  "appName": "Nara Agent",
+  "webDir": "public",
+  "server": {
+    "url": "http://localhost:8790"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
